@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Rose for You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-rose: #fff1f2;
+            --rose-primary: #e11d48;
+            --rose-light: #fda4af;
+            --gold: #d4af37;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #fffafa; 
+            font-family: 'Quicksand', sans-serif;
+            color: #4b1a1a;
+            /* Prevent accidental zooming on double-tap */
+            touch-action: manipulation;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff1f2 50%, #ffe4e6 100%);
+            z-index: -1;
+        }
+
+        .romantic-text {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .serif-text {
+            font-family: 'Playfair Display', serif;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .rose-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100dvh; /* Use dynamic viewport height for mobile browsers */
+            padding: 20px;
+            z-index: 20;
+            animation: softFadeIn 2s ease-out;
+        }
+
+        @keyframes softFadeIn {
+            from { opacity: 0; filter: blur(5px); }
+            to { opacity: 1; filter: blur(0); }
+        }
+
+        /* Elegant SVG Rose - Now with responsive width */
+        .svg-rose {
+            width: 60vw;
+            max-width: 280px;
+            height: auto;
+            filter: drop-shadow(0 15px 25px rgba(225, 29, 72, 0.15));
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .svg-rose:active {
+            transform: scale(0.95);
+        }
+
+        .rose-petal {
+            transform-origin: center;
+            animation: bloom 3.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* Name Animation */
+        .name-shimmer {
+            background: linear-gradient(90deg, #be123c, #fb7185, #d4af37, #fb7185, #be123c);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: nameFlow 5s linear infinite;
+        }
+
+        @keyframes nameFlow {
+            to { background-position: 200% center; }
+        }
+
+        .magic-btn {
+            background: white;
+            color: #be123c;
+            border: 1px solid #ffe4e6;
+            box-shadow: 0 10px 30px rgba(225, 29, 72, 0.1);
+            transition: all 0.4s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .magic-btn:active {
+            background: #fff1f2;
+            transform: scale(0.95);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 1.5s 2.5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="bg-gradient"></div>
+    <canvas id="canvas"></canvas>
+
+    <!-- Initial Landing View -->
+    <div id="initial-screen" class="flex-col items-center text-center p-6 z-30 transition-all duration-1000">
+        <div class="mb-6">
+            <svg class="mx-auto animate-bounce" width="45" height="45" viewBox="0 0 24 24" fill="#fb7185">
+                <path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.41,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.59,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z" />
+            </svg>
+        </div>
+        <h1 class="serif-text text-3xl md:text-6xl mb-4 text-gray-800 font-light">A Special Surprise</h1>
+        <p class="text-rose-400 text-xs md:text-sm mb-12 tracking-[0.4em] uppercase font-medium">For Someone Beautiful</p>
+        <button id="yesBtn" class="magic-btn font-medium py-4 px-12 md:px-16 rounded-full text-base md:text-lg uppercase tracking-widest">
+            Tap to Open
+        </button>
+    </div>
+
+    <!-- Celebration View -->
+    <div id="celebration" class="rose-container">
+        <!-- Pleasant Pink SVG Rose -->
+        <svg class="svg-rose mb-4 md:mb-6" viewBox="0 0 200 200">
+            <defs>
+                <radialGradient id="petalGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff1f2" />
+                    <stop offset="40%" stop-color="#fb7185" />
+                    <stop offset="100%" stop-color="#e11d48" />
+                </radialGradient>
+                <linearGradient id="stemGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4ade80" />
+                    <stop offset="100%" stop-color="#166534" />
+                </linearGradient>
+            </defs>
+            
+            <!-- Stem -->
+            <path d="M100,190 C105,150 95,120 100,80" fill="none" stroke="url(#stemGrad)" stroke-width="4" stroke-linecap="round" />
+            
+            <!-- Leaves -->
+            <path class="rose-petal" d="M100,150 C125,145 135,160 115,175 Q105,165 100,150" fill="#22c55e" style="animation-delay: 0.4s" />
+            <path class="rose-petal" d="M100,130 C75,125 65,140 85,155 Q95,145 100,130" fill="#15803d" style="animation-delay: 0.6s" />
+
+            <!-- Rose Bloom -->
+            <path class="rose-petal" d="M100,80 C145,85 155,30 100,20 C45,30 55,85 100,80" fill="url(#petalGrad)" />
+            <path class="rose-petal" d="M100,80 C135,100 165,65 145,35 Q120,10 100,80" fill="#fda4af" opacity="0.8" style="animation-delay: 0.3s" />
+            <path class="rose-petal" d="M100,80 C65,100 35,65 55,35 Q80,10 100,80" fill="#fda4af" opacity="0.8" style="animation-delay: 0.5s" />
+            
+            <!-- Center -->
+            <path class="rose-petal" d="M100,75 C115,75 125,60 100,45 Q75,60 100,75" fill="#e11d48" style="animation-delay: 0.8s" />
+            <circle cx="120" cy="50" r="1.5" fill="white" opacity="0.6" class="animate-pulse" />
+        </svg>
+        
+        <div class="text-center w-full max-w-sm">
+            <h2 class="romantic-text name-shimmer text-5xl md:text-8xl mb-1">Dear Mahisha</h2>
+            <p class="serif-text text-lg md:text-xl text-rose-400 italic mb-6 tracking-[0.2em]">Happy Rose Day</p>
+            
+            <div class="glass-card mx-auto">
+                <p class="text-gray-600 leading-relaxed font-light text-sm md:text-lg italic">
+                    "A rose speaks of love silently, in a language known only to the heart. You are my most precious bloom."
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const yesBtn = document.getElementById('yesBtn');
+        const initialScreen = document.getElementById('initial-screen');
+        const celebration = document.getElementById('celebration');
+
+        let width, height;
+        let particles = [];
+        let isCelebrating = false;
+
+        class Petal {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height - height;
+                this.size = 8 + Math.random() * 12;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.03;
+                this.speedY = 0.6 + Math.random() * 1.0;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.opacity = 0.3 + Math.random() * 0.4;
+                
+                const colors = ['#fff1f2', '#ffe4e6', '#fecdd3', '#fda4af'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y / 80) * 0.5;
+                this.angle += this.spin;
+
+                if (this.y > height + 20) {
+                    this.init();
+                    this.y = -20;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(this.size, -this.size/2, this.size, this.size, 0, this.size * 1.5);
+                ctx.bezierCurveTo(-this.size, this.size, -this.size, -this.size/2, 0, 0);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            if (isCelebrating) initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(50, Math.floor(width / 15));
+            for (let i = 0; i < count; i++) {
+                particles.push(new Petal());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            if (isCelebrating) {
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+            }
+            requestAnimationFrame(animate);
+        }
+
+        yesBtn.addEventListener('click', () => {
+            isCelebrating = true;
+            initialScreen.style.opacity = '0';
+            initialScreen.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                initialScreen.style.display = 'none';
+                celebration.style.display = 'flex';
+                initParticles();
+            }, 800);
+        });
+
+        window.addEventListener('resize', resize);
+        window.onload = () => {
+            resize();
+            animate();
+        };
+    </script>
+</body>
+</html>
